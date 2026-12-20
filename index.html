@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HTML File Builder & Checker</title>
+  <title>HTML File Builder, Firebase & Checker</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * { box-sizing: border-box; }
@@ -32,11 +32,12 @@
     <div class="flex items-center gap-2">
       <div class="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-sm">&lt;/&gt;</div>
       <input id="fileName" type="text" value="index.html"
-        class="bg-slate-800 border border-slate-700 rounded px-2 py-1 text-sm text-slate-100 w-32 sm:w-40 focus:outline-none focus:border-indigo-500"
+        class="bg-slate-800 border border-slate-700 rounded px-2 py-1 text-sm text-slate-100 w-28 sm:w-40 focus:outline-none focus:border-indigo-500"
         title="File name" />
     </div>
 
     <div class="flex items-center gap-1.5 flex-wrap">
+      <button onclick="openGuide()" class="px-2.5 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-xs font-semibold transition">Guide</button>
       <button onclick="checkHTML()" class="px-2.5 py-1.5 rounded bg-amber-600 hover:bg-amber-500 text-xs font-medium transition">Check</button>
       <button onclick="autoFixHTML()" class="px-2.5 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-xs font-medium transition">Auto-Fix</button>
       <button onclick="formatHTML()" class="px-2.5 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-xs font-medium transition">Format</button>
@@ -58,7 +59,7 @@
     <button onclick="openModal('form')" class="shrink-0 px-2.5 py-1 rounded bg-slate-700 hover:bg-indigo-600 text-xs transition">+ Form</button>
     <button onclick="openModal('alert')" class="shrink-0 px-2.5 py-1 rounded bg-slate-700 hover:bg-indigo-600 text-xs transition">+ Alert</button>
     <button onclick="openModal('footer')" class="shrink-0 px-2.5 py-1 rounded bg-slate-700 hover:bg-indigo-600 text-xs transition">+ Footer</button>
-    <button onclick="openModal('firebase')" class="shrink-0 px-2.5 py-1 rounded bg-orange-600 hover:bg-orange-500 text-xs font-medium text-white transition">+ Firebase</button>
+    <button onclick="openModal('firebase')" class="shrink-0 px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white font-medium text-xs transition">+ Firebase</button>
   </div>
 
   <!-- View Switcher -->
@@ -77,13 +78,11 @@
 
   <!-- Workspace -->
   <main id="workspace" class="flex-1 flex overflow-hidden relative">
-    <!-- Code Panel -->
     <section id="codePanel" class="flex-1 flex flex-col min-w-0 bg-slate-950">
       <textarea id="codeEditor" spellcheck="false"
         class="w-full h-full p-3 text-sm leading-6 bg-slate-950 text-sky-100 border-0"></textarea>
     </section>
 
-    <!-- Preview Panel -->
     <section id="previewPanel" class="hidden flex-1 flex-col min-w-0 bg-slate-200 border-l border-slate-700 overflow-hidden">
       <iframe id="previewFrame" class="w-full h-full bg-white border-0 transition-all"></iframe>
     </section>
@@ -113,6 +112,74 @@
     </div>
   </div>
 
+  <!-- Burmese Guide Modal -->
+  <div id="guideModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="px-4 py-3 border-b border-slate-700 flex items-center justify-between shrink-0 bg-slate-800/80">
+        <h3 class="text-sm sm:text-base font-bold text-sky-400">HTML File Builder အသုံးပြုနည်း လမ်းညွှန် (Basic Guide)</h3>
+        <button onclick="closeGuide()" class="text-slate-300 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-4 text-xs sm:text-sm text-slate-200 leading-relaxed overflow-y-auto">
+
+        <div class="bg-slate-800/70 border border-slate-700 rounded-xl p-3.5 space-y-1.5">
+          <h4 class="font-bold text-indigo-400">၁။ အခြေခံ သုံးနည်း (Quick Start)</h4>
+          <p>• အပေါ်ဆုံးက <b>Add:</b> တန်းမှာရှိတဲ့ ခလုတ်တွေကို နှိပ်လိုက်ရင် Popup လေးပွင့်လာပါမယ်။</p>
+          <p>• ကိုယ်ထည့်ချင်တဲ့ စာသား၊ အရောင်၊ ပုံ URL နဲ့ Action တွေကို ဖြည့်ပြီး <b>Insert Component</b> နှိပ်လိုက်တာနဲ့ HTML ကုဒ်ထဲကို Auto ဝင်သွားပြီး <b>Preview</b> မှာ တန်းမြင်ရပါမယ်။</p>
+          <p>• ဖုန်းနဲ့သုံးရင် <b>Code</b> နဲ့ <b>Preview</b> Tab ကို ပြောင်းကြည့်ပါ။ ကွန်ပျူတာနဲ့ဆိုရင် <b>Split</b> View နဲ့ နှစ်ခုလုံး တစ်ပြိုင်တည်း ကြည့်နိုင်ပါတယ်။</p>
+        </div>
+
+        <div class="bg-slate-800/70 border border-slate-700 rounded-xl p-3.5 space-y-1.5">
+          <h4 class="font-bold text-emerald-400">၂။ Action စနစ် (နှိပ်လိုက်ရင် အလုပ်လုပ်အောင် လုပ်နည်း)</h4>
+          <p>Component အများစု (Button, Image, Card, Hero, Alert, Header, Footer) မှာ <b>Click Action</b> ရွေးလို့ရပါတယ်-</p>
+          <ul class="list-disc pl-5 space-y-1 text-slate-300">
+            <li><b>none</b> — ရိုးရိုးပြထားရုံပါပဲ (နှိပ်လို့ ဘာမှမဖြစ်ပါ)။</li>
+            <li><b>alert</b> — နှိပ်လိုက်ရင် Popup message ပြပေးပါတယ်။ <i>Action Value</i> မှာ ပြချင်တဲ့ စာသားရေးပါ။</li>
+            <li><b>url</b> — နှိပ်လိုက်ရင် Tab အသစ်နဲ့ Website လင့်ခ် ဖွင့်ပေးပါတယ်။ <i>Action Value</i> မှာ <code class="text-sky-300">https://...</code> ထည့်ပါ။</li>
+            <li><b>scroll</b> — Page တစ်ခုတည်းက တခြား Section ဆီ ဆင်းသွားစေချင်ရင် သုံးပါတယ်။ <i>Action Value</i> မှာ Section ရဲ့ ID (ဥပမာ- <code class="text-sky-300">contact</code>) ကို ထည့်ပါ။</li>
+          </ul>
+        </div>
+
+        <div class="bg-slate-800/70 border border-slate-700 rounded-xl p-3.5 space-y-1.5">
+          <h4 class="font-bold text-amber-400">၃။ Component တစ်ခုချင်းစီ အသုံးပြုနည်း</h4>
+          <ul class="list-disc pl-5 space-y-1 text-slate-300">
+            <li><b>+ Header:</b> Website နာမည်နဲ့ Menu လင့်ခ်တွေ (ကော်မာခြားပြီး ဥပမာ <code class="text-sky-300">Home, About, Contact</code>) ထည့်နိုင်ပါတယ်။</li>
+            <li><b>+ Hero:</b> စာမျက်နှာအပေါ်ဆုံးက အဓိက ခေါင်းစဉ်ကြီး၊ စာသားနဲ့ Action ပါတဲ့ ခလုတ်ထည့်ဖို့ သုံးပါ။</li>
+            <li><b>+ Button:</b> ခလုတ်စာသား၊ အရောင်နဲ့ နှိပ်ရင် လုပ်မယ့် Action (alert / url / scroll) ကို ထည့်နိုင်ပါတယ်။</li>
+            <li><b>+ Card:</b> ပစ္စည်း/သတင်း/အချက်အလက် ကတ်လေးတွေ ထည့်ဖို့ပါ။ ကတ်တစ်ခုလုံးကို နှိပ်ရင် Action အလုပ်လုပ်အောင်လည်း ထားနိုင်ပါတယ်။</li>
+            <li><b>+ 2-Col Grid:</b> ဘေးချင်းယှဉ် ကော်လံ ၂ ခုခွဲပြီး ပြချင်ရင် သုံးပါ။</li>
+            <li><b>+ Image:</b> ပုံရဲ့ Direct URL ထည့်ပါ။ ပုံကို နှိပ်လိုက်ရင် လင့်ခ်ပွင့်တာ (သို့) Alert ပြတာမျိုး လုပ်နိုင်ပါတယ်။</li>
+            <li><b>+ Form:</b> ဆက်သွယ်ရန် Form ထည့်ဖို့ပါ။ Submit နှိပ်လိုက်ရင် ပြချင်တဲ့ Action ကို ရွေးထားနိုင်ပါတယ်။</li>
+            <li><b>+ Alert:</b> သတိပေးချက် / အရေးကြီးသတင်း Box လေးတွေ ထည့်ဖို့ပါ။</li>
+            <li><b>+ Footer:</b> အောက်ဆုံးက မူပိုင်ခွင့်စာသား (Copyright) နဲ့ လင့်ခ်ထည့်ဖို့ သုံးပါ။</li>
+          </ul>
+        </div>
+
+        <div class="bg-slate-800/70 border border-slate-700 rounded-xl p-3.5 space-y-1.5">
+          <h4 class="font-bold text-orange-400">၄။ + Firebase ထည့်သုံးနည်း</h4>
+          <p>၁။ Firebase Console မှာ Project တစ်ခု ဖွင့်ပြီး <b>Project Settings &gt; Your apps (Web &lt;/&gt;)</b> ထဲက Config အချက်အလက်တွေကို ကူးယူပါ။</p>
+          <p>၂။ ဒီ Builder က <b>+ Firebase</b> ခလုတ်ကို နှိပ်ပြီး <code class="text-sky-300">apiKey</code>, <code class="text-sky-300">authDomain</code>, <code class="text-sky-300">projectId</code> စတာတွေကို ဖြည့်ပါ။</p>
+          <p>၃။ <b>Include Auth &amp; Firestore helper?</b> မှာ <b>yes</b> လို့ထားရင် Database / Login စမ်းဖို့ အခြေခံ function နမူနာလေးတွေပါ တစ်ခါတည်း ထည့်ပေးပါမယ်။</p>
+          <p class="text-slate-400 text-[11px]">* မှတ်ချက်: ကိုယ့်ရဲ့ Firebase key အစစ်မထည့်ခင် Test အနေနဲ့ အရင် Insert လုပ်ပြီး ကုဒ်နေရာကို လေ့လာနိုင်ပါတယ်။</p>
+        </div>
+
+        <div class="bg-slate-800/70 border border-slate-700 rounded-xl p-3.5 space-y-1.5">
+          <h4 class="font-bold text-sky-400">၅။ အမှားစစ်တာ၊ ပြင်တာနဲ့ Save လုပ်တာ</h4>
+          <ul class="list-disc pl-5 space-y-1 text-slate-300">
+            <li><b>Check:</b> ပိတ်ဖို့ကျန်နေတဲ့ Tag တွေ၊ <code class="text-sky-300">&lt;img&gt;</code> မှာ src/alt မပါတာတွေ၊ <code class="text-sky-300">&lt;a&gt;</code> မှာ href မပါတာတွေကို အောက်ဆုံးအတန်းမှာ စစ်ပြပေးပါတယ်။</li>
+            <li><b>Auto-Fix:</b> တွေ့ထားတဲ့ အခြေခံအမှားတွေကို အလိုအလျောက် ပြင်ပေးပါတယ်။</li>
+            <li><b>Format:</b> ရှုပ်နေတဲ့ ကုဒ်တွေကို သပ်သပ်ရပ်ရပ် ပြန်စီပေးပါတယ်။</li>
+            <li><b>Copy / Download:</b> ပြီးရင် ကုဒ်ကူးယူတာ (သို့) <code class="text-sky-300">.html</code> ဖိုင်အနေနဲ့ Download ဆွဲပြီး GitHub / Vercel မှာ တင်သုံးနိုင်ပါတယ်။</li>
+            <li><b>Auto-Save:</b> ရေးသမျှ Browser ထဲမှာ အလိုအလျောက် သိမ်းထားပေးလို့ Refresh ဖြစ်လည်း မပျောက်ပါဘူး။</li>
+          </ul>
+        </div>
+
+      </div>
+      <div class="px-4 py-3 bg-slate-800/70 border-t border-slate-700 flex justify-end shrink-0">
+        <button onclick="closeGuide()" class="px-4 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white">နားလည်ပါပြီ (Close)</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'html_file_builder_code_v3';
     const editor = document.getElementById('codeEditor');
@@ -123,6 +190,7 @@
     const modal = document.getElementById('componentModal');
     const modalTitle = document.getElementById('modalTitle');
     const modalFields = document.getElementById('modalFields');
+    const guideModal = document.getElementById('guideModal');
     let activeComponent = null;
 
     const STARTER_TEMPLATE = `<!DOCTYPE html>
@@ -148,27 +216,34 @@
       slate: { bg: 'bg-slate-800', hover: 'hover:bg-slate-900', text: 'text-slate-800', lightBg: 'bg-slate-100', border: 'border-slate-500', lightText: 'text-slate-800' }
     };
 
-    const ACTION_FIELDS = [
-      { id: 'action', label: 'Click Action', type: 'actionSelect', value: 'none' },
-      { id: 'actionValue', label: 'Action Value (Message / URL / Section ID)', type: 'text', value: '' }
-    ];
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/"/g,'&quot;');
+    }
 
-    function getActionAttr(action, value) {
-      const act = (action || 'none').toLowerCase();
+    function buildActionAttr(action, value) {
+      const act = (action || 'none').trim().toLowerCase();
       const val = (value || '').trim();
       if (act === 'alert') {
-        const msg = (val || 'Clicked!').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-        return ` onclick="alert('${escapeAttr(msg)}')" style="cursor:pointer;"`;
+        return `onclick="alert('${escapeAttr(val || 'Clicked!')}')"`;
       }
-      if (act === 'url' && val) {
-        const safeUrl = val.replace(/'/g, "\\'");
-        return ` onclick="window.open('${escapeAttr(safeUrl)}', '_blank', 'noopener')" style="cursor:pointer;"`;
+      if (act === 'url') {
+        return `onclick="window.open('${escapeAttr(val || 'https://example.com')}', '_blank', 'noopener')"`;
       }
-      if (act === 'scroll' && val) {
-        const target = val.replace(/^#/, '').replace(/'/g, "\\'");
-        return ` onclick="document.getElementById('${escapeAttr(target)}')?.scrollIntoView({behavior:'smooth'})" style="cursor:pointer;"`;
+      if (act === 'scroll') {
+        const id = val.replace(/^#/, '');
+        return `onclick="document.getElementById('${escapeAttr(id)}')?.scrollIntoView({behavior:'smooth'})"`;
       }
       return '';
+    }
+
+    function actionFields(defaultAction = 'none', defaultValue = '') {
+      return [
+        { id: 'action', label: 'Click Action', type: 'actionSelect', value: defaultAction },
+        { id: 'actionValue', label: 'Action Value (Alert Text / URL / Section ID)', type: 'text', value: defaultValue }
+      ];
     }
 
     const MODAL_CONFIGS = {
@@ -178,16 +253,17 @@
           { id: 'brand', label: 'Brand / Website Name', type: 'text', value: 'My Website' },
           { id: 'links', label: 'Menu Links (comma separated)', type: 'text', value: 'Home, About, Contact' },
           { id: 'color', label: 'Brand Color', type: 'colorSelect', value: 'indigo' },
-          ...ACTION_FIELDS
+          ...actionFields('none', '')
         ],
         build: (v) => {
           const c = COLOR_MAP[v.color] || COLOR_MAP.indigo;
-          const actAttr = getActionAttr(v.action, v.actionValue);
+          const actAttr = buildActionAttr(v.action, v.actionValue);
+          const cursor = actAttr ? 'cursor-pointer' : '';
           const navItems = (v.links || '').split(',').map(s => s.trim()).filter(Boolean)
             .map(name => `<a href="#${name.toLowerCase().replace(/\s+/g,'-')}" class="hover:${c.text}">${escapeHtml(name)}</a>`).join('\n      ');
           return `
   <header class="bg-white shadow-sm rounded-xl px-6 py-4 flex items-center justify-between flex-wrap gap-3">
-    <a href="#"${actAttr} class="text-xl font-bold ${c.text}">${escapeHtml(v.brand || 'Brand')}</a>
+    <span ${actAttr} class="text-xl font-bold ${c.text} ${cursor}">${escapeHtml(v.brand || 'Brand')}</span>
     <nav class="flex gap-4 text-sm font-medium text-gray-600">
       ${navItems}
     </nav>
@@ -201,17 +277,16 @@
           { id: 'subtext', label: 'Subtitle / Description', type: 'textarea', value: 'Build clean, responsive pages easily with HTML & Tailwind CSS.' },
           { id: 'btnText', label: 'Button Text', type: 'text', value: 'Get Started' },
           { id: 'color', label: 'Background Color', type: 'colorSelect', value: 'indigo' },
-          { id: 'action', label: 'Button Click Action', type: 'actionSelect', value: 'alert' },
-          { id: 'actionValue', label: 'Action Value (Message / URL / Section ID)', type: 'text', value: 'Welcome!' }
+          ...actionFields('alert', 'Welcome!')
         ],
         build: (v) => {
           const c = COLOR_MAP[v.color] || COLOR_MAP.indigo;
-          const actAttr = getActionAttr(v.action, v.actionValue);
+          const actAttr = buildActionAttr(v.action, v.actionValue);
           return `
   <section class="${c.bg} text-white rounded-2xl p-8 text-center space-y-4">
     <h1 class="text-3xl sm:text-4xl font-bold">${escapeHtml(v.heading)}</h1>
     <p class="text-white/90 max-w-xl mx-auto">${escapeHtml(v.subtext)}</p>
-    ${v.btnText ? `<button type="button"${actAttr} class="inline-block bg-white ${c.text} font-semibold px-6 py-2.5 rounded-lg hover:bg-gray-100 transition">${escapeHtml(v.btnText)}</button>` : ''}
+    ${v.btnText ? `<button type="button" ${actAttr} class="inline-block bg-white ${c.text} font-semibold px-6 py-2.5 rounded-lg hover:bg-gray-100 transition cursor-pointer">${escapeHtml(v.btnText)}</button>` : ''}
   </section>`;
         }
       },
@@ -220,14 +295,13 @@
         fields: [
           { id: 'text', label: 'Button Label', type: 'text', value: 'Click Me' },
           { id: 'color', label: 'Button Color', type: 'colorSelect', value: 'indigo' },
-          { id: 'action', label: 'Click Action', type: 'actionSelect', value: 'alert' },
-          { id: 'actionValue', label: 'Action Value (Message / URL / Section ID)', type: 'text', value: 'Hello! Button works.' }
+          ...actionFields('alert', 'Hello! Button works.')
         ],
         build: (v) => {
           const c = COLOR_MAP[v.color] || COLOR_MAP.indigo;
-          const actAttr = getActionAttr(v.action, v.actionValue);
+          const actAttr = buildActionAttr(v.action, v.actionValue);
           return `
-  <button type="button"${actAttr} class="px-5 py-2.5 rounded-lg ${c.bg} ${c.hover} text-white font-medium shadow transition">
+  <button type="button" ${actAttr} class="px-5 py-2.5 rounded-lg ${c.bg} ${c.hover} text-white font-medium shadow transition cursor-pointer">
     ${escapeHtml(v.text || 'Click Me')}
   </button>`;
         }
@@ -237,17 +311,17 @@
         fields: [
           { id: 'title', label: 'Card Title', type: 'text', value: 'Card Title' },
           { id: 'body', label: 'Card Description', type: 'textarea', value: 'Write your card details or summary here.' },
-          { id: 'linkText', label: 'Link Text (optional)', type: 'text', value: 'Learn more' },
-          { id: 'action', label: 'Card / Link Click Action', type: 'actionSelect', value: 'alert' },
-          { id: 'actionValue', label: 'Action Value (Message / URL / Section ID)', type: 'text', value: 'Card clicked!' }
+          { id: 'linkText', label: 'Action Label (optional)', type: 'text', value: 'Learn more →' },
+          ...actionFields('alert', 'Card clicked!')
         ],
         build: (v) => {
-          const actAttr = getActionAttr(v.action, v.actionValue);
+          const actAttr = buildActionAttr(v.action, v.actionValue);
+          const cursor = actAttr ? 'cursor-pointer hover:shadow-md transition' : '';
           return `
-  <div${actAttr} class="bg-white rounded-xl shadow p-6 space-y-3 border border-gray-100 hover:shadow-md transition">
+  <div ${actAttr} class="bg-white rounded-xl shadow p-6 space-y-3 border border-gray-100 ${cursor}">
     <h2 class="text-xl font-semibold text-gray-900">${escapeHtml(v.title)}</h2>
     <p class="text-gray-600 text-sm">${escapeHtml(v.body)}</p>
-    ${v.linkText ? `<span class="inline-block text-indigo-600 font-medium text-sm hover:underline">${escapeHtml(v.linkText)} &rarr;</span>` : ''}
+    ${v.linkText ? `<span class="inline-block text-indigo-600 font-medium text-sm">${escapeHtml(v.linkText)}</span>` : ''}
   </div>`;
         }
       },
@@ -258,17 +332,18 @@
           { id: 'b1', label: 'Column 1 Text', type: 'text', value: 'Content for the first column.' },
           { id: 't2', label: 'Column 2 Title', type: 'text', value: 'Column 2' },
           { id: 'b2', label: 'Column 2 Text', type: 'text', value: 'Content for the second column.' },
-          ...ACTION_FIELDS
+          ...actionFields('none', '')
         ],
         build: (v) => {
-          const actAttr = getActionAttr(v.action, v.actionValue);
+          const actAttr = buildActionAttr(v.action, v.actionValue);
+          const cursor = actAttr ? 'cursor-pointer hover:border-indigo-300 transition' : '';
           return `
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-    <div${actAttr} class="bg-white p-5 rounded-xl shadow border border-gray-100 hover:shadow-md transition">
+    <div ${actAttr} class="bg-white p-5 rounded-xl shadow border border-gray-100 ${cursor}">
       <h3 class="font-semibold text-lg">${escapeHtml(v.t1)}</h3>
       <p class="text-sm text-gray-600 mt-1">${escapeHtml(v.b1)}</p>
     </div>
-    <div${actAttr} class="bg-white p-5 rounded-xl shadow border border-gray-100 hover:shadow-md transition">
+    <div ${actAttr} class="bg-white p-5 rounded-xl shadow border border-gray-100 ${cursor}">
       <h3 class="font-semibold text-lg">${escapeHtml(v.t2)}</h3>
       <p class="text-sm text-gray-600 mt-1">${escapeHtml(v.b2)}</p>
     </div>
@@ -280,43 +355,41 @@
         fields: [
           { id: 'src', label: 'Image URL', type: 'text', value: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80' },
           { id: 'alt', label: 'Image Alt Text (Description)', type: 'text', value: 'Landscape photo' },
-          { id: 'action', label: 'Image Click Action', type: 'actionSelect', value: 'url' },
-          { id: 'actionValue', label: 'Action Value (Message / URL / Section ID)', type: 'text', value: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80' }
+          ...actionFields('alert', 'Image clicked!')
         ],
         build: (v) => {
-          const actAttr = getActionAttr(v.action, v.actionValue);
+          const actAttr = buildActionAttr(v.action, v.actionValue);
+          const cursor = actAttr ? 'cursor-pointer hover:opacity-95 transition' : '';
           return `
-  <img src="${escapeAttr(v.src)}" alt="${escapeAttr(v.alt || 'Image')}"${actAttr} class="w-full h-64 object-cover rounded-xl shadow hover:opacity-95 transition" />`;
+  <img src="${escapeAttr(v.src)}" alt="${escapeAttr(v.alt || 'Image')}" ${actAttr} class="w-full h-64 object-cover rounded-xl shadow ${cursor}" />`;
         }
       },
       form: {
         title: 'Add Contact Form',
         fields: [
+          { id: 'sectionId', label: 'Section ID (for scroll action)', type: 'text', value: 'contact' },
           { id: 'heading', label: 'Form Title', type: 'text', value: 'Contact Us' },
           { id: 'btnText', label: 'Submit Button Text', type: 'text', value: 'Send Message' },
-          { id: 'action', label: 'On Submit Action', type: 'actionSelect', value: 'alert' },
-          { id: 'actionValue', label: 'Success Message / URL', type: 'text', value: 'Message sent successfully!' }
+          ...actionFields('alert', 'Message submitted!')
         ],
         build: (v) => {
           const act = (v.action || 'alert').toLowerCase();
-          const val = (v.actionValue || 'Submitted!').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-          const onSubmit = act === 'url'
-            ? `event.preventDefault(); window.open('${escapeAttr(val)}', '_blank', 'noopener');`
-            : act === 'scroll'
-              ? `event.preventDefault(); document.getElementById('${escapeAttr(val.replace(/^#/, ''))}')?.scrollIntoView({behavior:'smooth'});`
-              : `event.preventDefault(); alert('${escapeAttr(val)}'); this.reset();`;
+          const val = escapeAttr(v.actionValue || 'Message submitted!');
+          const submitJs = act === 'url'
+            ? `event.preventDefault(); window.open('${val}', '_blank', 'noopener');`
+            : `event.preventDefault(); alert('${val}');`;
           return `
-  <form onsubmit="${onSubmit}" class="bg-white p-6 rounded-xl shadow space-y-4 border border-gray-100">
+  <form id="${escapeAttr(v.sectionId || 'contact')}" onsubmit="${submitJs}" class="bg-white p-6 rounded-xl shadow space-y-4 border border-gray-100">
     <h2 class="text-xl font-semibold">${escapeHtml(v.heading)}</h2>
     <div>
       <label class="block text-sm font-medium text-gray-700 mb-1">Name</label>
-      <input type="text" required placeholder="Your name" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <input type="text" placeholder="Your name" required class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
     </div>
     <div>
       <label class="block text-sm font-medium text-gray-700 mb-1">Message</label>
-      <textarea rows="3" required placeholder="Write your message..." class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+      <textarea rows="3" placeholder="Write your message..." required class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
     </div>
-    <button type="submit" class="px-5 py-2 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700">${escapeHtml(v.btnText)}</button>
+    <button type="submit" class="px-5 py-2 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700 cursor-pointer">${escapeHtml(v.btnText)}</button>
   </form>`;
         }
       },
@@ -326,13 +399,14 @@
           { id: 'label', label: 'Alert Label', type: 'text', value: 'Notice:' },
           { id: 'message', label: 'Message', type: 'textarea', value: 'This is an important message for your visitors.' },
           { id: 'color', label: 'Alert Style', type: 'colorSelect', value: 'amber' },
-          ...ACTION_FIELDS
+          ...actionFields('none', '')
         ],
         build: (v) => {
           const c = COLOR_MAP[v.color] || COLOR_MAP.amber;
-          const actAttr = getActionAttr(v.action, v.actionValue);
+          const actAttr = buildActionAttr(v.action, v.actionValue);
+          const cursor = actAttr ? 'cursor-pointer hover:opacity-90 transition' : '';
           return `
-  <div${actAttr} class="${c.lightBg} border-l-4 ${c.border} ${c.lightText} p-4 rounded-r-lg text-sm">
+  <div ${actAttr} class="${c.lightBg} border-l-4 ${c.border} ${c.lightText} p-4 rounded-r-lg text-sm ${cursor}">
     <strong>${escapeHtml(v.label)}</strong> ${escapeHtml(v.message)}
   </div>`;
         }
@@ -341,70 +415,62 @@
         title: 'Add Footer',
         fields: [
           { id: 'text', label: 'Footer Text', type: 'text', value: '© 2026 My Website. All rights reserved.' },
-          ...ACTION_FIELDS
+          ...actionFields('none', '')
         ],
         build: (v) => {
-          const actAttr = getActionAttr(v.action, v.actionValue);
+          const actAttr = buildActionAttr(v.action, v.actionValue);
+          const cursor = actAttr ? 'cursor-pointer hover:text-indigo-600' : '';
           return `
-  <footer${actAttr} class="text-center text-sm text-gray-500 py-6 border-t border-gray-200 mt-8">
+  <footer ${actAttr} class="text-center text-sm text-gray-500 py-6 border-t border-gray-200 mt-8 ${cursor}">
     ${escapeHtml(v.text)}
   </footer>`;
         }
       },
       firebase: {
-        title: 'Add Firebase Setup',
+        title: 'Add Firebase Config & SDK',
         fields: [
           { id: 'apiKey', label: 'apiKey', type: 'text', value: 'YOUR_API_KEY' },
           { id: 'authDomain', label: 'authDomain', type: 'text', value: 'YOUR_PROJECT.firebaseapp.com' },
           { id: 'projectId', label: 'projectId', type: 'text', value: 'YOUR_PROJECT_ID' },
           { id: 'storageBucket', label: 'storageBucket', type: 'text', value: 'YOUR_PROJECT.appspot.com' },
-          { id: 'messagingSenderId', label: 'messagingSenderId', type: 'text', value: '000000000000' },
-          { id: 'appId', label: 'appId', type: 'text', value: '1:000000000000:web:xxxxxxxx' },
-          { id: 'collection', label: 'Default Firestore Collection', type: 'text', value: 'items' }
+          { id: 'messagingSenderId', label: 'messagingSenderId', type: 'text', value: 'YOUR_SENDER_ID' },
+          { id: 'appId', label: 'appId', type: 'text', value: 'YOUR_APP_ID' },
+          { id: 'helpers', label: 'Include Auth & Firestore helper?', type: 'yesNoSelect', value: 'yes' }
         ],
         build: (v) => {
-          const col = (v.collection || 'items').trim();
-          return `
-  <!-- Firebase Compat SDK -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"><\/script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"><\/script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"><\/script>
-  <script>
-    const firebaseConfig = {
-      apiKey: "${escapeAttr(v.apiKey)}",
-      authDomain: "${escapeAttr(v.authDomain)}",
-      projectId: "${escapeAttr(v.projectId)}",
-      storageBucket: "${escapeAttr(v.storageBucket)}",
-      messagingSenderId: "${escapeAttr(v.messagingSenderId)}",
-      appId: "${escapeAttr(v.appId)}"
-    };
-    if (!firebase.apps.length) {
-      firebase.initializeApp(firebaseConfig);
-    }
-    const db = firebase.firestore();
-    const auth = firebase.auth();
+          const helpers = v.helpers === 'yes' ? `
+  const auth = firebase.auth();
+  const db = firebase.firestore();
 
-    // Example: save data to "${escapeAttr(col)}" collection
-    async function saveToFirebase(data) {
-      await db.collection("${escapeAttr(col)}").add({
-        ...data,
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-      });
-      alert("Saved to Firebase!");
-    }
-  <\/script>`;
+  // Example: save a message to Firestore
+  async function saveSampleData(text) {
+    await db.collection('messages').add({ text, createdAt: new Date() });
+    alert('Saved to Firebase!');
+  }` : '';
+          return `
+<!-- Firebase SDK (Compat CDN) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"><\/script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"><\/script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"><\/script>
+<script>
+  const firebaseConfig = {
+    apiKey: "${escapeAttr(v.apiKey)}",
+    authDomain: "${escapeAttr(v.authDomain)}",
+    projectId: "${escapeAttr(v.projectId)}",
+    storageBucket: "${escapeAttr(v.storageBucket)}",
+    messagingSenderId: "${escapeAttr(v.messagingSenderId)}",
+    appId: "${escapeAttr(v.appId)}"
+  };
+  firebase.initializeApp(firebaseConfig);${helpers}
+<\/script>`;
         }
       }
     };
 
     const VOID_TAGS = new Set(['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr']);
 
-    function escapeHtml(str) {
-      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    }
-    function escapeAttr(str) {
-      return escapeHtml(str).replace(/"/g,'&quot;');
-    }
+    function openGuide() { guideModal.classList.remove('hidden'); }
+    function closeGuide() { guideModal.classList.add('hidden'); }
 
     function openModal(name) {
       const cfg = MODAL_CONFIGS[name];
@@ -429,14 +495,23 @@
         }
         if (f.type === 'actionSelect') {
           const opts = [
-            { val: 'none', text: 'None (no click action)' },
-            { val: 'alert', text: 'Show Alert Message' },
-            { val: 'url', text: 'Open URL in New Tab' },
-            { val: 'scroll', text: 'Scroll to Section ID' }
-          ].map(o => `<option value="${o.val}" ${f.value === o.val ? 'selected' : ''}>${o.text}</option>`).join('');
+            { val: 'none', label: 'None (No action)' },
+            { val: 'alert', label: 'Alert (Show popup message)' },
+            { val: 'url', label: 'URL (Open link in new tab)' },
+            { val: 'scroll', label: 'Scroll (Jump to Section ID)' }
+          ].map(o => `<option value="${o.val}" ${f.value === o.val ? 'selected' : ''}>${o.label}</option>`).join('');
           return `<div>
             <label class="block text-xs font-medium text-slate-300 mb-1">${f.label}</label>
             <select id="mf_${f.id}" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500">${opts}</select>
+          </div>`;
+        }
+        if (f.type === 'yesNoSelect') {
+          return `<div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">${f.label}</label>
+            <select id="mf_${f.id}" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500">
+              <option value="yes" ${f.value === 'yes' ? 'selected' : ''}>Yes</option>
+              <option value="no" ${f.value === 'no' ? 'selected' : ''}>No</option>
+            </select>
           </div>`;
         }
         return `<div>
@@ -468,8 +543,12 @@
 
     function insertSnippet(snippet, name) {
       const val = editor.value;
-      if (name === 'firebase' && val.includes('</body>')) {
-        editor.value = val.replace('</body>', snippet + '\n</body>');
+      if (name === 'firebase') {
+        if (val.includes('</body>')) {
+          editor.value = val.replace('</body>', snippet + '\n</body>');
+        } else {
+          editor.value = val + '\n' + snippet;
+        }
       } else if (val.includes('</main>')) {
         editor.value = val.replace('</main>', snippet + '\n  </main>');
       } else if (val.includes('</body>')) {
