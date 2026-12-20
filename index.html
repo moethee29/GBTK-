@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HTML File Builder, Firebase & Checker</title>
+  <title>HTML File Builder Pro — Firebase, Image Tool & Checker</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * { box-sizing: border-box; }
@@ -27,17 +27,23 @@
 </head>
 <body class="h-screen flex flex-col overflow-hidden">
 
+  <!-- Hidden file input for HTML upload -->
+  <input id="htmlUploadInput" type="file" accept=".html,.htm,.txt" class="hidden" onchange="handleHTMLUpload(event)" />
+
   <!-- Top Toolbar -->
   <header class="bg-slate-900 border-b border-slate-700 px-3 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
     <div class="flex items-center gap-2">
       <div class="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-sm">&lt;/&gt;</div>
       <input id="fileName" type="text" value="index.html"
-        class="bg-slate-800 border border-slate-700 rounded px-2 py-1 text-sm text-slate-100 w-28 sm:w-40 focus:outline-none focus:border-indigo-500"
+        class="bg-slate-800 border border-slate-700 rounded px-2 py-1 text-sm text-slate-100 w-28 sm:w-36 focus:outline-none focus:border-indigo-500"
         title="File name" />
     </div>
 
-    <div class="flex items-center gap-1.5 flex-wrap">
+    <div class="flex items-center gap-1 flex-wrap">
       <button onclick="openGuide()" class="px-2.5 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-xs font-semibold transition">Guide</button>
+      <button id="btnUndo" onclick="undoCode()" title="Undo (Ctrl+Z)" class="px-2 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-xs font-medium transition disabled:opacity-40">Undo</button>
+      <button id="btnRedo" onclick="redoCode()" title="Redo (Ctrl+Y)" class="px-2 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-xs font-medium transition disabled:opacity-40">Redo</button>
+      <button onclick="document.getElementById('htmlUploadInput').click()" class="px-2.5 py-1.5 rounded bg-violet-600 hover:bg-violet-500 text-xs font-medium transition">Upload</button>
       <button onclick="checkHTML()" class="px-2.5 py-1.5 rounded bg-amber-600 hover:bg-amber-500 text-xs font-medium transition">Check</button>
       <button onclick="autoFixHTML()" class="px-2.5 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-xs font-medium transition">Auto-Fix</button>
       <button onclick="formatHTML()" class="px-2.5 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-xs font-medium transition">Format</button>
@@ -59,6 +65,7 @@
     <button onclick="openModal('form')" class="shrink-0 px-2.5 py-1 rounded bg-slate-700 hover:bg-indigo-600 text-xs transition">+ Form</button>
     <button onclick="openModal('alert')" class="shrink-0 px-2.5 py-1 rounded bg-slate-700 hover:bg-indigo-600 text-xs transition">+ Alert</button>
     <button onclick="openModal('footer')" class="shrink-0 px-2.5 py-1 rounded bg-slate-700 hover:bg-indigo-600 text-xs transition">+ Footer</button>
+    <button onclick="openImageEditor()" class="shrink-0 px-2.5 py-1 rounded bg-pink-600 hover:bg-pink-500 text-white font-medium text-xs transition">+ Image Tool</button>
     <button onclick="openModal('firebase')" class="shrink-0 px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white font-medium text-xs transition">+ Firebase</button>
   </div>
 
@@ -104,10 +111,56 @@
         <h3 id="modalTitle" class="text-sm font-semibold text-white">Add Component</h3>
         <button onclick="closeModal()" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
       </div>
-      <div id="modalFields" class="p-4 space-y-3 text-sm max-h-[65vh] overflow-y-auto"></div>
+      <div id="modalFields" class="p-4 space-y-3 text-sm max-h-[68vh] overflow-y-auto"></div>
       <div class="px-4 py-3 bg-slate-800/70 border-t border-slate-700 flex justify-end gap-2">
         <button onclick="closeModal()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-medium">Cancel</button>
         <button onclick="submitModal()" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">Insert Component</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Editor & Download Modal -->
+  <div id="imageEditorModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-4 py-3 border-b border-slate-700 flex items-center justify-between bg-slate-800/80 shrink-0">
+        <h3 class="text-sm font-bold text-pink-400">Image Editor &amp; Download Tool</h3>
+        <button onclick="closeImageEditor()" class="text-slate-300 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto text-xs sm:text-sm">
+        <div class="flex flex-wrap gap-2 items-center">
+          <input id="imgToolFile" type="file" accept="image/*" onchange="loadImageToEditor(event)"
+            class="text-xs text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-pink-600 file:text-white hover:file:bg-pink-500" />
+          <button onclick="resetImageFilters()" class="px-2.5 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-xs">Reset Filters</button>
+        </div>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-2 flex items-center justify-center min-h-[180px] overflow-hidden">
+          <canvas id="imgCanvas" class="max-w-full max-h-60 rounded"></canvas>
+          <p id="imgPlaceholder" class="text-slate-500 text-xs">Upload an image above to edit &amp; download</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-300 mb-1 text-xs">Brightness: <span id="valBright">100</span>%</label>
+            <input id="fBright" type="range" min="30" max="200" value="100" oninput="renderEditedImage()" class="w-full" />
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1 text-xs">Contrast: <span id="valContrast">100</span>%</label>
+            <input id="fContrast" type="range" min="30" max="200" value="100" oninput="renderEditedImage()" class="w-full" />
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1 text-xs">Grayscale: <span id="valGray">0</span>%</label>
+            <input id="fGray" type="range" min="0" max="100" value="0" oninput="renderEditedImage()" class="w-full" />
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1 text-xs">Border Radius: <span id="valRadius">0</span>px</label>
+            <input id="fRadius" type="range" min="0" max="80" value="0" oninput="renderEditedImage()" class="w-full" />
+          </div>
+        </div>
+      </div>
+      <div class="px-4 py-3 bg-slate-800/70 border-t border-slate-700 flex flex-wrap justify-end gap-2 shrink-0">
+        <button onclick="closeImageEditor()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-medium">Close</button>
+        <button onclick="insertEditedImageToHTML()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">Insert into HTML</button>
+        <button onclick="downloadEditedImage()" class="px-4 py-1.5 rounded-lg bg-pink-600 hover:bg-pink-500 text-xs font-semibold text-white">Download PNG</button>
       </div>
     </div>
   </div>
@@ -116,60 +169,48 @@
   <div id="guideModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
       <div class="px-4 py-3 border-b border-slate-700 flex items-center justify-between shrink-0 bg-slate-800/80">
-        <h3 class="text-sm sm:text-base font-bold text-sky-400">HTML File Builder အသုံးပြုနည်း လမ်းညွှန် (Basic Guide)</h3>
+        <h3 class="text-sm sm:text-base font-bold text-sky-400">HTML File Builder Pro အသုံးပြုနည်း လမ်းညွှန် (Full Guide)</h3>
         <button onclick="closeGuide()" class="text-slate-300 hover:text-white text-xl leading-none">&times;</button>
       </div>
       <div class="p-4 sm:p-5 space-y-4 text-xs sm:text-sm text-slate-200 leading-relaxed overflow-y-auto">
 
         <div class="bg-slate-800/70 border border-slate-700 rounded-xl p-3.5 space-y-1.5">
-          <h4 class="font-bold text-indigo-400">၁။ အခြေခံ သုံးနည်း (Quick Start)</h4>
-          <p>• အပေါ်ဆုံးက <b>Add:</b> တန်းမှာရှိတဲ့ ခလုတ်တွေကို နှိပ်လိုက်ရင် Popup လေးပွင့်လာပါမယ်။</p>
-          <p>• ကိုယ်ထည့်ချင်တဲ့ စာသား၊ အရောင်၊ ပုံ URL နဲ့ Action တွေကို ဖြည့်ပြီး <b>Insert Component</b> နှိပ်လိုက်တာနဲ့ HTML ကုဒ်ထဲကို Auto ဝင်သွားပြီး <b>Preview</b> မှာ တန်းမြင်ရပါမယ်။</p>
-          <p>• ဖုန်းနဲ့သုံးရင် <b>Code</b> နဲ့ <b>Preview</b> Tab ကို ပြောင်းကြည့်ပါ။ ကွန်ပျူတာနဲ့ဆိုရင် <b>Split</b> View နဲ့ နှစ်ခုလုံး တစ်ပြိုင်တည်း ကြည့်နိုင်ပါတယ်။</p>
+          <h4 class="font-bold text-indigo-400">၁။ အခြေခံ သုံးနည်း &amp; Undo/Redo</h4>
+          <p>• အပေါ်ဆုံး <b>Add:</b> တန်းက ခလုတ်တွေကို နှိပ်ပြီး Popup ထဲမှာ စာသား၊ အရောင်၊ Action ဖြည့်ကာ <b>Insert Component</b> နှိပ်ပါ။</p>
+          <p>• မှားသွားရင် <b>Undo</b> (သို့ Ctrl+Z) နဲ့ နောက်ပြန်ဆုတ်နိုင်ပြီး <b>Redo</b> (သို့ Ctrl+Y) နဲ့ ရှေ့ပြန်တိုးနိုင်ပါတယ်။</p>
+          <p>• <b>Upload</b> ခလုတ်နဲ့ ဖုန်း/ကွန်ပျူတာထဲက ရှိပြီးသား <code class="text-sky-300">.html</code> သို့မဟုတ် <code class="text-sky-300">.txt</code> ဖိုင်ကို တင်ပြီး ဆက်ပြင်နိုင်ပါတယ်။</p>
         </div>
 
         <div class="bg-slate-800/70 border border-slate-700 rounded-xl p-3.5 space-y-1.5">
-          <h4 class="font-bold text-emerald-400">၂။ Action စနစ် (နှိပ်လိုက်ရင် အလုပ်လုပ်အောင် လုပ်နည်း)</h4>
-          <p>Component အများစု (Button, Image, Card, Hero, Alert, Header, Footer) မှာ <b>Click Action</b> ရွေးလို့ရပါတယ်-</p>
+          <h4 class="font-bold text-emerald-400">၂။ Action စနစ် (Click လုပ်ရင် အလုပ်လုပ်အောင် လုပ်နည်း)</h4>
           <ul class="list-disc pl-5 space-y-1 text-slate-300">
-            <li><b>none</b> — ရိုးရိုးပြထားရုံပါပဲ (နှိပ်လို့ ဘာမှမဖြစ်ပါ)။</li>
-            <li><b>alert</b> — နှိပ်လိုက်ရင် Popup message ပြပေးပါတယ်။ <i>Action Value</i> မှာ ပြချင်တဲ့ စာသားရေးပါ။</li>
-            <li><b>url</b> — နှိပ်လိုက်ရင် Tab အသစ်နဲ့ Website လင့်ခ် ဖွင့်ပေးပါတယ်။ <i>Action Value</i> မှာ <code class="text-sky-300">https://...</code> ထည့်ပါ။</li>
-            <li><b>scroll</b> — Page တစ်ခုတည်းက တခြား Section ဆီ ဆင်းသွားစေချင်ရင် သုံးပါတယ်။ <i>Action Value</i> မှာ Section ရဲ့ ID (ဥပမာ- <code class="text-sky-300">contact</code>) ကို ထည့်ပါ။</li>
+            <li><b>none</b> — ရိုးရိုးပြထားရုံပါပဲ။</li>
+            <li><b>alert</b> — နှိပ်လိုက်ရင် Popup message ပြပေးပါတယ်။</li>
+            <li><b>url</b> — Tab အသစ်နဲ့ Website လင့်ခ် (<code class="text-sky-300">https://...</code>) ဖွင့်ပေးပါတယ်။</li>
+            <li><b>scroll</b> — Page တစ်ခုတည်းက Section ID (ဥပမာ <code class="text-sky-300">contact</code>) ဆီ ဆင်းသွားပေးပါတယ်။</li>
           </ul>
         </div>
 
         <div class="bg-slate-800/70 border border-slate-700 rounded-xl p-3.5 space-y-1.5">
-          <h4 class="font-bold text-amber-400">၃။ Component တစ်ခုချင်းစီ အသုံးပြုနည်း</h4>
-          <ul class="list-disc pl-5 space-y-1 text-slate-300">
-            <li><b>+ Header:</b> Website နာမည်နဲ့ Menu လင့်ခ်တွေ (ကော်မာခြားပြီး ဥပမာ <code class="text-sky-300">Home, About, Contact</code>) ထည့်နိုင်ပါတယ်။</li>
-            <li><b>+ Hero:</b> စာမျက်နှာအပေါ်ဆုံးက အဓိက ခေါင်းစဉ်ကြီး၊ စာသားနဲ့ Action ပါတဲ့ ခလုတ်ထည့်ဖို့ သုံးပါ။</li>
-            <li><b>+ Button:</b> ခလုတ်စာသား၊ အရောင်နဲ့ နှိပ်ရင် လုပ်မယ့် Action (alert / url / scroll) ကို ထည့်နိုင်ပါတယ်။</li>
-            <li><b>+ Card:</b> ပစ္စည်း/သတင်း/အချက်အလက် ကတ်လေးတွေ ထည့်ဖို့ပါ။ ကတ်တစ်ခုလုံးကို နှိပ်ရင် Action အလုပ်လုပ်အောင်လည်း ထားနိုင်ပါတယ်။</li>
-            <li><b>+ 2-Col Grid:</b> ဘေးချင်းယှဉ် ကော်လံ ၂ ခုခွဲပြီး ပြချင်ရင် သုံးပါ။</li>
-            <li><b>+ Image:</b> ပုံရဲ့ Direct URL ထည့်ပါ။ ပုံကို နှိပ်လိုက်ရင် လင့်ခ်ပွင့်တာ (သို့) Alert ပြတာမျိုး လုပ်နိုင်ပါတယ်။</li>
-            <li><b>+ Form:</b> ဆက်သွယ်ရန် Form ထည့်ဖို့ပါ။ Submit နှိပ်လိုက်ရင် ပြချင်တဲ့ Action ကို ရွေးထားနိုင်ပါတယ်။</li>
-            <li><b>+ Alert:</b> သတိပေးချက် / အရေးကြီးသတင်း Box လေးတွေ ထည့်ဖို့ပါ။</li>
-            <li><b>+ Footer:</b> အောက်ဆုံးက မူပိုင်ခွင့်စာသား (Copyright) နဲ့ လင့်ခ်ထည့်ဖို့ သုံးပါ။</li>
-          </ul>
+          <h4 class="font-bold text-pink-400">၃။ + Image Tool (ပုံပြင်ပြီး Download လုပ်နည်း)</h4>
+          <p>၁။ <b>+ Image Tool</b> ခလုတ်ကို နှိပ်ပြီး ဖုန်း/ကွန်ပျူတာက ပုံတစ်ပုံ Upload တင်ပါ။</p>
+          <p>၂။ <b>Brightness, Contrast, Grayscale, Border Radius</b> တွေကို စိတ်ကြိုက် ချိန်ပါ။</p>
+          <p>၃။ <b>Download PNG</b> နှိပ်ပြီး ပြင်ပြီးသားပုံကို ပြန်ဒေါင်းနိုင်သလို၊ <b>Insert into HTML</b> နှိပ်ပြီး လက်ရှိ HTML စာမျက်နှာထဲ တိုက်ရိုက် ထည့်နိုင်ပါတယ်။</p>
         </div>
 
         <div class="bg-slate-800/70 border border-slate-700 rounded-xl p-3.5 space-y-1.5">
-          <h4 class="font-bold text-orange-400">၄။ + Firebase ထည့်သုံးနည်း</h4>
-          <p>၁။ Firebase Console မှာ Project တစ်ခု ဖွင့်ပြီး <b>Project Settings &gt; Your apps (Web &lt;/&gt;)</b> ထဲက Config အချက်အလက်တွေကို ကူးယူပါ။</p>
-          <p>၂။ ဒီ Builder က <b>+ Firebase</b> ခလုတ်ကို နှိပ်ပြီး <code class="text-sky-300">apiKey</code>, <code class="text-sky-300">authDomain</code>, <code class="text-sky-300">projectId</code> စတာတွေကို ဖြည့်ပါ။</p>
-          <p>၃။ <b>Include Auth &amp; Firestore helper?</b> မှာ <b>yes</b> လို့ထားရင် Database / Login စမ်းဖို့ အခြေခံ function နမူနာလေးတွေပါ တစ်ခါတည်း ထည့်ပေးပါမယ်။</p>
-          <p class="text-slate-400 text-[11px]">* မှတ်ချက်: ကိုယ့်ရဲ့ Firebase key အစစ်မထည့်ခင် Test အနေနဲ့ အရင် Insert လုပ်ပြီး ကုဒ်နေရာကို လေ့လာနိုင်ပါတယ်။</p>
+          <h4 class="font-bold text-amber-400">၄။ + Firebase Auto-Parse သုံးနည်း</h4>
+          <p>၁။ Firebase Console &gt; Project Settings &gt; Web App က <code class="text-sky-300">firebaseConfig = { ... }</code> ကုဒ်တစ်ခုလုံးကို Copy ကူးပါ။</p>
+          <p>၂။ <b>+ Firebase</b> ခလုတ်နှိပ်ပြီး အပေါ်ဆုံးက <b>Paste Firebase Config Here</b> အကွက်ထဲ ထည့်ကာ <b>Auto-Parse Config</b> နှိပ်လိုက်ရုံနဲ့ အောက်က အကွက်တွေ အကုန် Auto ဖြည့်ပေးပါမယ်။</p>
+          <p>၃။ <b>Insert Component</b> နှိပ်လိုက်ရင် SDK နဲ့ Config ကုဒ်တွေ HTML ထဲ အလိုအလျောက် ဝင်သွားပါမယ်။</p>
         </div>
 
         <div class="bg-slate-800/70 border border-slate-700 rounded-xl p-3.5 space-y-1.5">
-          <h4 class="font-bold text-sky-400">၅။ အမှားစစ်တာ၊ ပြင်တာနဲ့ Save လုပ်တာ</h4>
+          <h4 class="font-bold text-sky-400">၅။ Check, Auto-Fix, Format &amp; Export</h4>
           <ul class="list-disc pl-5 space-y-1 text-slate-300">
-            <li><b>Check:</b> ပိတ်ဖို့ကျန်နေတဲ့ Tag တွေ၊ <code class="text-sky-300">&lt;img&gt;</code> မှာ src/alt မပါတာတွေ၊ <code class="text-sky-300">&lt;a&gt;</code> မှာ href မပါတာတွေကို အောက်ဆုံးအတန်းမှာ စစ်ပြပေးပါတယ်။</li>
-            <li><b>Auto-Fix:</b> တွေ့ထားတဲ့ အခြေခံအမှားတွေကို အလိုအလျောက် ပြင်ပေးပါတယ်။</li>
+            <li><b>Check / Auto-Fix:</b> Tag မပိတ်မိတာ၊ src/alt/href လိုတာတွေကို စစ်ပြပြီး Auto ပြင်ပေးပါတယ်။</li>
             <li><b>Format:</b> ရှုပ်နေတဲ့ ကုဒ်တွေကို သပ်သပ်ရပ်ရပ် ပြန်စီပေးပါတယ်။</li>
-            <li><b>Copy / Download:</b> ပြီးရင် ကုဒ်ကူးယူတာ (သို့) <code class="text-sky-300">.html</code> ဖိုင်အနေနဲ့ Download ဆွဲပြီး GitHub / Vercel မှာ တင်သုံးနိုင်ပါတယ်။</li>
-            <li><b>Auto-Save:</b> ရေးသမျှ Browser ထဲမှာ အလိုအလျောက် သိမ်းထားပေးလို့ Refresh ဖြစ်လည်း မပျောက်ပါဘူး။</li>
+            <li><b>Copy / Download:</b> ကုဒ်ကူးတာ (သို့) <code class="text-sky-300">.html</code> ဖိုင်အနေနဲ့ Download ဆွဲပြီး GitHub / Vercel မှာ တင်သုံးနိုင်ပါတယ်။</li>
           </ul>
         </div>
 
@@ -181,7 +222,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'html_file_builder_code_v3';
+    const STORAGE_KEY = 'html_file_builder_pro_v1';
     const editor = document.getElementById('codeEditor');
     const previewFrame = document.getElementById('previewFrame');
     const issueList = document.getElementById('issueList');
@@ -191,7 +232,15 @@
     const modalTitle = document.getElementById('modalTitle');
     const modalFields = document.getElementById('modalFields');
     const guideModal = document.getElementById('guideModal');
+    const imgModal = document.getElementById('imageEditorModal');
+    const btnUndo = document.getElementById('btnUndo');
+    const btnRedo = document.getElementById('btnRedo');
+
     let activeComponent = null;
+    let historyStack = [];
+    let historyIndex = -1;
+    let isRestoring = false;
+    let loadedImg = null;
 
     const STARTER_TEMPLATE = `<!DOCTYPE html>
 <html lang="en">
@@ -223,19 +272,65 @@
       return escapeHtml(str).replace(/"/g,'&quot;');
     }
 
+    // Undo / Redo history
+    function pushHistory(val) {
+      if (isRestoring) return;
+      if (historyStack[historyIndex] === val) return;
+      historyStack = historyStack.slice(0, historyIndex + 1);
+      historyStack.push(val);
+      if (historyStack.length > 50) historyStack.shift();
+      historyIndex = historyStack.length - 1;
+      updateUndoRedoUI();
+    }
+
+    function updateUndoRedoUI() {
+      btnUndo.disabled = historyIndex <= 0;
+      btnRedo.disabled = historyIndex >= historyStack.length - 1;
+    }
+
+    function undoCode() {
+      if (historyIndex <= 0) return;
+      isRestoring = true;
+      historyIndex--;
+      editor.value = historyStack[historyIndex];
+      updatePreview(false);
+      updateUndoRedoUI();
+      isRestoring = false;
+      setStatus('Undo applied.', 'ok');
+    }
+
+    function redoCode() {
+      if (historyIndex >= historyStack.length - 1) return;
+      isRestoring = true;
+      historyIndex++;
+      editor.value = historyStack[historyIndex];
+      updatePreview(false);
+      updateUndoRedoUI();
+      isRestoring = false;
+      setStatus('Redo applied.', 'ok');
+    }
+
+    // HTML File Upload
+    function handleHTMLUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        editor.value = String(reader.result || '');
+        document.getElementById('fileName').value = file.name.endsWith('.html') ? file.name : 'index.html';
+        updatePreview(true);
+        setStatus(`Uploaded "${file.name}" successfully.`, 'ok');
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
     function buildActionAttr(action, value) {
       const act = (action || 'none').trim().toLowerCase();
       const val = (value || '').trim();
-      if (act === 'alert') {
-        return `onclick="alert('${escapeAttr(val || 'Clicked!')}')"`;
-      }
-      if (act === 'url') {
-        return `onclick="window.open('${escapeAttr(val || 'https://example.com')}', '_blank', 'noopener')"`;
-      }
-      if (act === 'scroll') {
-        const id = val.replace(/^#/, '');
-        return `onclick="document.getElementById('${escapeAttr(id)}')?.scrollIntoView({behavior:'smooth'})"`;
-      }
+      if (act === 'alert') return `onclick="alert('${escapeAttr(val || 'Clicked!')}')"`;
+      if (act === 'url') return `onclick="window.open('${escapeAttr(val || 'https://example.com')}', '_blank', 'noopener')"`;
+      if (act === 'scroll') return `onclick="document.getElementById('${escapeAttr(val.replace(/^#/, ''))}')?.scrollIntoView({behavior:'smooth'})"`;
       return '';
     }
 
@@ -354,7 +449,7 @@
         title: 'Add Image',
         fields: [
           { id: 'src', label: 'Image URL', type: 'text', value: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80' },
-          { id: 'alt', label: 'Image Alt Text (Description)', type: 'text', value: 'Landscape photo' },
+          { id: 'alt', label: 'Image Alt Text', type: 'text', value: 'Landscape photo' },
           ...actionFields('alert', 'Image clicked!')
         ],
         build: (v) => {
@@ -427,8 +522,9 @@
         }
       },
       firebase: {
-        title: 'Add Firebase Config & SDK',
+        title: 'Add Firebase Config (Auto-Parse)',
         fields: [
+          { id: 'rawPaste', label: 'Paste Firebase Config Here (optional)', type: 'firebasePaste', value: '' },
           { id: 'apiKey', label: 'apiKey', type: 'text', value: 'YOUR_API_KEY' },
           { id: 'authDomain', label: 'authDomain', type: 'text', value: 'YOUR_PROJECT.firebaseapp.com' },
           { id: 'projectId', label: 'projectId', type: 'text', value: 'YOUR_PROJECT_ID' },
@@ -442,7 +538,6 @@
   const auth = firebase.auth();
   const db = firebase.firestore();
 
-  // Example: save a message to Firestore
   async function saveSampleData(text) {
     await db.collection('messages').add({ text, createdAt: new Date() });
     alert('Saved to Firebase!');
@@ -467,6 +562,106 @@
       }
     };
 
+    function autoParseFirebaseConfig() {
+      const raw = document.getElementById('mf_rawPaste')?.value || '';
+      const keys = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'];
+      let found = 0;
+      keys.forEach(k => {
+        const regex = new RegExp(k + '\\s*:\\s*["\']([^"\']+)["\']');
+        const m = raw.match(regex);
+        if (m && m[1]) {
+          const input = document.getElementById('mf_' + k);
+          if (input) { input.value = m[1]; found++; }
+        }
+      });
+      if (found > 0) {
+        setStatus(`Auto-parsed ${found} Firebase config field(s)!`, 'ok');
+      } else {
+        setStatus('Could not find config keys. Paste the full firebaseConfig object.', 'error');
+      }
+    }
+
+    // Image Editor Tool
+    function openImageEditor() { imgModal.classList.remove('hidden'); }
+    function closeImageEditor() { imgModal.classList.add('hidden'); }
+
+    function loadImageToEditor(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          loadedImg = img;
+          document.getElementById('imgPlaceholder').classList.add('hidden');
+          renderEditedImage();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderEditedImage() {
+      if (!loadedImg) return;
+      const canvas = document.getElementById('imgCanvas');
+      const ctx = canvas.getContext('2d');
+      const bright = document.getElementById('fBright').value;
+      const contrast = document.getElementById('fContrast').value;
+      const gray = document.getElementById('fGray').value;
+      const radius = parseInt(document.getElementById('fRadius').value, 10) || 0;
+
+      document.getElementById('valBright').textContent = bright;
+      document.getElementById('valContrast').textContent = contrast;
+      document.getElementById('valGray').textContent = gray;
+      document.getElementById('valRadius').textContent = radius;
+
+      canvas.width = loadedImg.width;
+      canvas.height = loadedImg.height;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+      if (radius > 0) {
+        const r = Math.min(radius * (canvas.width / 300), canvas.width / 2, canvas.height / 2);
+        ctx.beginPath();
+        ctx.moveTo(r, 0);
+        ctx.arcTo(canvas.width, 0, canvas.width, canvas.height, r);
+        ctx.arcTo(canvas.width, canvas.height, 0, canvas.height, r);
+        ctx.arcTo(0, canvas.height, 0, 0, r);
+        ctx.arcTo(0, 0, canvas.width, 0, r);
+        ctx.closePath();
+        ctx.clip();
+      }
+      ctx.filter = `brightness(${bright}%) contrast(${contrast}%) grayscale(${gray}%)`;
+      ctx.drawImage(loadedImg, 0, 0);
+      ctx.restore();
+    }
+
+    function resetImageFilters() {
+      document.getElementById('fBright').value = 100;
+      document.getElementById('fContrast').value = 100;
+      document.getElementById('fGray').value = 0;
+      document.getElementById('fRadius').value = 0;
+      renderEditedImage();
+    }
+
+    function downloadEditedImage() {
+      if (!loadedImg) return alert('Please upload an image first.');
+      const canvas = document.getElementById('imgCanvas');
+      const a = document.createElement('a');
+      a.download = 'edited-image.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      setStatus('Downloaded edited-image.png', 'ok');
+    }
+
+    function insertEditedImageToHTML() {
+      if (!loadedImg) return alert('Please upload an image first.');
+      const canvas = document.getElementById('imgCanvas');
+      const dataUrl = canvas.toDataURL('image/png');
+      insertSnippet(`\n  <img src="${dataUrl}" alt="Edited image" class="w-full max-w-md rounded-xl shadow mx-auto" />`, 'edited image');
+      closeImageEditor();
+    }
+
     const VOID_TAGS = new Set(['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr']);
 
     function openGuide() { guideModal.classList.remove('hidden'); }
@@ -478,6 +673,13 @@
       activeComponent = name;
       modalTitle.textContent = cfg.title;
       modalFields.innerHTML = cfg.fields.map(f => {
+        if (f.type === 'firebasePaste') {
+          return `<div class="bg-slate-800/80 border border-amber-500/40 rounded-lg p-2.5 space-y-2">
+            <label class="block text-xs font-semibold text-amber-400">${f.label}</label>
+            <textarea id="mf_${f.id}" rows="3" placeholder="const firebaseConfig = { apiKey: '...' };" class="w-full px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 text-xs text-sky-200 focus:outline-none focus:border-amber-500"></textarea>
+            <button type="button" onclick="autoParseFirebaseConfig()" class="w-full py-1.5 rounded bg-amber-600 hover:bg-amber-500 text-xs font-semibold text-white">Auto-Parse Config</button>
+          </div>`;
+        }
         if (f.type === 'textarea') {
           return `<div>
             <label class="block text-xs font-medium text-slate-300 mb-1">${f.label}</label>
@@ -534,21 +736,17 @@
       const cfg = MODAL_CONFIGS[activeComponent];
       const values = {};
       cfg.fields.forEach(f => {
-        values[f.id] = document.getElementById('mf_' + f.id).value;
+        const el = document.getElementById('mf_' + f.id);
+        values[f.id] = el ? el.value : '';
       });
-      const snippet = cfg.build(values);
-      insertSnippet(snippet, activeComponent);
+      insertSnippet(cfg.build(values), activeComponent);
       closeModal();
     }
 
     function insertSnippet(snippet, name) {
       const val = editor.value;
       if (name === 'firebase') {
-        if (val.includes('</body>')) {
-          editor.value = val.replace('</body>', snippet + '\n</body>');
-        } else {
-          editor.value = val + '\n' + snippet;
-        }
+        editor.value = val.includes('</body>') ? val.replace('</body>', snippet + '\n</body>') : val + '\n' + snippet;
       } else if (val.includes('</main>')) {
         editor.value = val.replace('</main>', snippet + '\n  </main>');
       } else if (val.includes('</body>')) {
@@ -558,22 +756,31 @@
         const end = editor.selectionEnd;
         editor.value = val.slice(0, start) + snippet + val.slice(end);
       }
-      updatePreview();
-      setStatus(`Inserted "${name}" component.`, 'ok');
+      updatePreview(true);
+      setStatus(`Inserted "${name}".`, 'ok');
     }
 
-    editor.value = localStorage.getItem(STORAGE_KEY) || STARTER_TEMPLATE;
-
-    function updatePreview() {
+    function updatePreview(recordHistory = false) {
       previewFrame.srcdoc = editor.value;
       localStorage.setItem(STORAGE_KEY, editor.value);
       charCount.textContent = `${editor.value.length} chars`;
+      if (recordHistory) pushHistory(editor.value);
     }
 
     let timer;
     editor.addEventListener('input', () => {
       clearTimeout(timer);
-      timer = setTimeout(updatePreview, 200);
+      timer = setTimeout(() => updatePreview(true), 250);
+    });
+
+    editor.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) redoCode(); else undoCode();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        redoCode();
+      }
     });
 
     function setView(mode) {
@@ -592,11 +799,11 @@
       } else if (mode === 'preview') {
         codePanel.classList.add('hidden');
         previewPanel.classList.remove('hidden');
-        updatePreview();
+        updatePreview(false);
       } else {
         codePanel.classList.remove('hidden');
         previewPanel.classList.remove('hidden');
-        updatePreview();
+        updatePreview(false);
       }
     }
 
@@ -696,7 +903,7 @@
       }
       if (stack.length) html += '\n' + stack.reverse().map(t => `</${t}>`).join('\n');
       editor.value = html;
-      updatePreview();
+      updatePreview(true);
       const remaining = findIssues(editor.value);
       if (remaining.length === 0) setStatus('Auto-Fix complete! All checked issues repaired ✓', 'ok');
       else setStatus(`Auto-Fix applied. ${remaining.length} issue(s) need manual review.`, 'error', remaining);
@@ -716,7 +923,7 @@
         }
       });
       editor.value = formatted.trim();
-      updatePreview();
+      updatePreview(true);
       setStatus('Code formatted.', 'ok');
     }
 
@@ -741,12 +948,14 @@
     function resetTemplate() {
       if (confirm('Reset editor to starter template?')) {
         editor.value = STARTER_TEMPLATE;
-        updatePreview();
+        updatePreview(true);
         setStatus('Reset to starter template.', 'ok');
       }
     }
 
-    updatePreview();
+    // Init
+    editor.value = localStorage.getItem(STORAGE_KEY) || STARTER_TEMPLATE;
+    updatePreview(true);
     if (window.innerWidth >= 640) setView('split');
   </script>
 </body>
