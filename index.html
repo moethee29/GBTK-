@@ -49,15 +49,15 @@
   <!-- Component Buttons Bar -->
   <div class="bg-slate-800/80 border-b border-slate-700 px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
     <span class="text-[11px] uppercase tracking-wider text-slate-400 mr-1 shrink-0">Add:</span>
-    <button onclick="insertComponent('header')" class="shrink-0 px-2.5 py-1 rounded bg-slate-700 hover:bg-indigo-600 text-xs transition">+ Header</button>
-    <button onclick="insertComponent('hero')" class="shrink-0 px-2.5 py-1 rounded bg-slate-700 hover:bg-indigo-600 text-xs transition">+ Hero</button>
-    <button onclick="insertComponent('button')" class="shrink-0 px-2.5 py-1 rounded bg-slate-700 hover:bg-indigo-600 text-xs transition">+ Button</button>
-    <button onclick="insertComponent('card')" class="shrink-0 px-2.5 py-1 rounded bg-slate-700 hover:bg-indigo-600 text-xs transition">+ Card</button>
-    <button onclick="insertComponent('grid2')" class="shrink-0 px-2.5 py-1 rounded bg-slate-700 hover:bg-indigo-600 text-xs transition">+ 2-Col Grid</button>
-    <button onclick="insertComponent('image')" class="shrink-0 px-2.5 py-1 rounded bg-slate-700 hover:bg-indigo-600 text-xs transition">+ Image</button>
-    <button onclick="insertComponent('form')" class="shrink-0 px-2.5 py-1 rounded bg-slate-700 hover:bg-indigo-600 text-xs transition">+ Form</button>
-    <button onclick="insertComponent('alert')" class="shrink-0 px-2.5 py-1 rounded bg-slate-700 hover:bg-indigo-600 text-xs transition">+ Alert</button>
-    <button onclick="insertComponent('footer')" class="shrink-0 px-2.5 py-1 rounded bg-slate-700 hover:bg-indigo-600 text-xs transition">+ Footer</button>
+    <button onclick="openModal('header')" class="shrink-0 px-2.5 py-1 rounded bg-slate-700 hover:bg-indigo-600 text-xs transition">+ Header</button>
+    <button onclick="openModal('hero')" class="shrink-0 px-2.5 py-1 rounded bg-slate-700 hover:bg-indigo-600 text-xs transition">+ Hero</button>
+    <button onclick="openModal('button')" class="shrink-0 px-2.5 py-1 rounded bg-slate-700 hover:bg-indigo-600 text-xs transition">+ Button</button>
+    <button onclick="openModal('card')" class="shrink-0 px-2.5 py-1 rounded bg-slate-700 hover:bg-indigo-600 text-xs transition">+ Card</button>
+    <button onclick="openModal('grid2')" class="shrink-0 px-2.5 py-1 rounded bg-slate-700 hover:bg-indigo-600 text-xs transition">+ 2-Col Grid</button>
+    <button onclick="openModal('image')" class="shrink-0 px-2.5 py-1 rounded bg-slate-700 hover:bg-indigo-600 text-xs transition">+ Image</button>
+    <button onclick="openModal('form')" class="shrink-0 px-2.5 py-1 rounded bg-slate-700 hover:bg-indigo-600 text-xs transition">+ Form</button>
+    <button onclick="openModal('alert')" class="shrink-0 px-2.5 py-1 rounded bg-slate-700 hover:bg-indigo-600 text-xs transition">+ Alert</button>
+    <button onclick="openModal('footer')" class="shrink-0 px-2.5 py-1 rounded bg-slate-700 hover:bg-indigo-600 text-xs transition">+ Footer</button>
   </div>
 
   <!-- View Switcher -->
@@ -97,13 +97,32 @@
     <ul id="issueList" class="mt-1.5 space-y-1 hidden"></ul>
   </footer>
 
+  <!-- Customize Component Modal -->
+  <div id="componentModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-700 flex items-center justify-between">
+        <h3 id="modalTitle" class="text-sm font-semibold text-white">Add Component</h3>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <div id="modalFields" class="p-4 space-y-3 text-sm max-h-[65vh] overflow-y-auto"></div>
+      <div class="px-4 py-3 bg-slate-800/70 border-t border-slate-700 flex justify-end gap-2">
+        <button onclick="closeModal()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-medium">Cancel</button>
+        <button onclick="submitModal()" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">Insert Component</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const STORAGE_KEY = 'html_file_builder_code_v1';
+    const STORAGE_KEY = 'html_file_builder_code_v2';
     const editor = document.getElementById('codeEditor');
     const previewFrame = document.getElementById('previewFrame');
     const issueList = document.getElementById('issueList');
     const statusSummary = document.getElementById('statusSummary').firstElementChild;
     const charCount = document.getElementById('charCount');
+    const modal = document.getElementById('componentModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalFields = document.getElementById('modalFields');
+    let activeComponent = null;
 
     const STARTER_TEMPLATE = `<!DOCTYPE html>
 <html lang="en">
@@ -116,54 +135,132 @@
 <body class="bg-gray-50 text-gray-800">
   <main class="max-w-4xl mx-auto p-6 space-y-6">
     <!-- Add components using the buttons above -->
-    <h1 class="text-3xl font-bold text-indigo-600">Hello World!</h1>
-    <p class="text-gray-600">Tap any button above to insert HTML components.</p>
   </main>
 </body>
 </html>`;
 
-    const COMPONENTS = {
-      header: `
-  <header class="bg-white shadow-sm rounded-xl px-6 py-4 flex items-center justify-between">
-    <a href="#" class="text-xl font-bold text-indigo-600">BrandName</a>
+    const COLOR_MAP = {
+      indigo: { bg: 'bg-indigo-600', hover: 'hover:bg-indigo-700', text: 'text-indigo-600', lightBg: 'bg-indigo-50', border: 'border-indigo-500', lightText: 'text-indigo-800' },
+      emerald: { bg: 'bg-emerald-600', hover: 'hover:bg-emerald-700', text: 'text-emerald-600', lightBg: 'bg-emerald-50', border: 'border-emerald-500', lightText: 'text-emerald-800' },
+      rose: { bg: 'bg-rose-600', hover: 'hover:bg-rose-700', text: 'text-rose-600', lightBg: 'bg-rose-50', border: 'border-rose-500', lightText: 'text-rose-800' },
+      amber: { bg: 'bg-amber-600', hover: 'hover:bg-amber-700', text: 'text-amber-600', lightBg: 'bg-amber-50', border: 'border-amber-500', lightText: 'text-amber-800' },
+      slate: { bg: 'bg-slate-800', hover: 'hover:bg-slate-900', text: 'text-slate-800', lightBg: 'bg-slate-100', border: 'border-slate-500', lightText: 'text-slate-800' }
+    };
+
+    const MODAL_CONFIGS = {
+      header: {
+        title: 'Add Header',
+        fields: [
+          { id: 'brand', label: 'Brand / Website Name', type: 'text', value: 'My Website' },
+          { id: 'links', label: 'Menu Links (comma separated)', type: 'text', value: 'Home, About, Contact' },
+          { id: 'color', label: 'Brand Color', type: 'colorSelect', value: 'indigo' }
+        ],
+        build: (v) => {
+          const c = COLOR_MAP[v.color] || COLOR_MAP.indigo;
+          const navItems = (v.links || '').split(',').map(s => s.trim()).filter(Boolean)
+            .map(name => `<a href="#${name.toLowerCase().replace(/\s+/g,'-')}" class="hover:${c.text}">${escapeHtml(name)}</a>`).join('\n      ');
+          return `
+  <header class="bg-white shadow-sm rounded-xl px-6 py-4 flex items-center justify-between flex-wrap gap-3">
+    <a href="#" class="text-xl font-bold ${c.text}">${escapeHtml(v.brand || 'Brand')}</a>
     <nav class="flex gap-4 text-sm font-medium text-gray-600">
-      <a href="#" class="hover:text-indigo-600">Home</a>
-      <a href="#" class="hover:text-indigo-600">About</a>
-      <a href="#" class="hover:text-indigo-600">Contact</a>
+      ${navItems}
     </nav>
-  </header>`,
-      hero: `
-  <section class="bg-indigo-600 text-white rounded-2xl p-8 text-center space-y-4">
-    <h1 class="text-3xl sm:text-4xl font-bold">Welcome to My Website</h1>
-    <p class="text-indigo-100 max-w-xl mx-auto">Build clean, responsive pages easily using HTML & Tailwind CSS.</p>
-    <a href="#start" class="inline-block bg-white text-indigo-600 font-semibold px-6 py-2.5 rounded-lg hover:bg-indigo-50 transition">Get Started</a>
-  </section>`,
-      button: `
-  <button type="button" onclick="alert('Button clicked!')" class="px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium shadow transition">
-    Click Me
-  </button>`,
-      card: `
+  </header>`;
+        }
+      },
+      hero: {
+        title: 'Add Hero Section',
+        fields: [
+          { id: 'heading', label: 'Heading Text', type: 'text', value: 'Welcome to My Website' },
+          { id: 'subtext', label: 'Subtitle / Description', type: 'textarea', value: 'Build clean, responsive pages easily with HTML & Tailwind CSS.' },
+          { id: 'btnText', label: 'Button Text', type: 'text', value: 'Get Started' },
+          { id: 'btnLink', label: 'Button Link (URL)', type: 'text', value: '#start' },
+          { id: 'color', label: 'Background Color', type: 'colorSelect', value: 'indigo' }
+        ],
+        build: (v) => {
+          const c = COLOR_MAP[v.color] || COLOR_MAP.indigo;
+          return `
+  <section class="${c.bg} text-white rounded-2xl p-8 text-center space-y-4">
+    <h1 class="text-3xl sm:text-4xl font-bold">${escapeHtml(v.heading)}</h1>
+    <p class="text-white/90 max-w-xl mx-auto">${escapeHtml(v.subtext)}</p>
+    ${v.btnText ? `<a href="${escapeAttr(v.btnLink || '#')}" class="inline-block bg-white ${c.text} font-semibold px-6 py-2.5 rounded-lg hover:bg-gray-100 transition">${escapeHtml(v.btnText)}</a>` : ''}
+  </section>`;
+        }
+      },
+      button: {
+        title: 'Add Button',
+        fields: [
+          { id: 'text', label: 'Button Label', type: 'text', value: 'Click Me' },
+          { id: 'url', label: 'Link URL (optional, leave # for normal button)', type: 'text', value: '#' },
+          { id: 'color', label: 'Button Color', type: 'colorSelect', value: 'indigo' }
+        ],
+        build: (v) => {
+          const c = COLOR_MAP[v.color] || COLOR_MAP.indigo;
+          if (v.url && v.url !== '#') {
+            return `
+  <a href="${escapeAttr(v.url)}" class="inline-block px-5 py-2.5 rounded-lg ${c.bg} ${c.hover} text-white font-medium shadow transition">
+    ${escapeHtml(v.text || 'Click Me')}
+  </a>`;
+          }
+          return `
+  <button type="button" class="px-5 py-2.5 rounded-lg ${c.bg} ${c.hover} text-white font-medium shadow transition">
+    ${escapeHtml(v.text || 'Click Me')}
+  </button>`;
+        }
+      },
+      card: {
+        title: 'Add Card',
+        fields: [
+          { id: 'title', label: 'Card Title', type: 'text', value: 'Card Title' },
+          { id: 'body', label: 'Card Description', type: 'textarea', value: 'Write your card details or summary here.' },
+          { id: 'linkText', label: 'Link Text (optional)', type: 'text', value: 'Learn more' },
+          { id: 'linkUrl', label: 'Link URL', type: 'text', value: '#' }
+        ],
+        build: (v) => `
   <div class="bg-white rounded-xl shadow p-6 space-y-3 border border-gray-100">
-    <h2 class="text-xl font-semibold text-gray-900">Card Title</h2>
-    <p class="text-gray-600 text-sm">This is a simple card component. Edit the text or add an image above.</p>
-    <a href="#" class="inline-block text-indigo-600 font-medium text-sm hover:underline">Learn more &rarr;</a>
-  </div>`,
-      grid2: `
+    <h2 class="text-xl font-semibold text-gray-900">${escapeHtml(v.title)}</h2>
+    <p class="text-gray-600 text-sm">${escapeHtml(v.body)}</p>
+    ${v.linkText ? `<a href="${escapeAttr(v.linkUrl || '#')}" class="inline-block text-indigo-600 font-medium text-sm hover:underline">${escapeHtml(v.linkText)} &rarr;</a>` : ''}
+  </div>`
+      },
+      grid2: {
+        title: 'Add 2-Column Grid',
+        fields: [
+          { id: 't1', label: 'Column 1 Title', type: 'text', value: 'Column 1' },
+          { id: 'b1', label: 'Column 1 Text', type: 'text', value: 'Content for the first column.' },
+          { id: 't2', label: 'Column 2 Title', type: 'text', value: 'Column 2' },
+          { id: 'b2', label: 'Column 2 Text', type: 'text', value: 'Content for the second column.' }
+        ],
+        build: (v) => `
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
     <div class="bg-white p-5 rounded-xl shadow border border-gray-100">
-      <h3 class="font-semibold text-lg">Column 1</h3>
-      <p class="text-sm text-gray-600 mt-1">Content for the first column.</p>
+      <h3 class="font-semibold text-lg">${escapeHtml(v.t1)}</h3>
+      <p class="text-sm text-gray-600 mt-1">${escapeHtml(v.b1)}</p>
     </div>
     <div class="bg-white p-5 rounded-xl shadow border border-gray-100">
-      <h3 class="font-semibold text-lg">Column 2</h3>
-      <p class="text-sm text-gray-600 mt-1">Content for the second column.</p>
+      <h3 class="font-semibold text-lg">${escapeHtml(v.t2)}</h3>
+      <p class="text-sm text-gray-600 mt-1">${escapeHtml(v.b2)}</p>
     </div>
-  </div>`,
-      image: `
-  <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80" alt="Landscape" class="w-full h-64 object-cover rounded-xl shadow" />`,
-      form: `
+  </div>`
+      },
+      image: {
+        title: 'Add Image',
+        fields: [
+          { id: 'src', label: 'Image URL', type: 'text', value: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80' },
+          { id: 'alt', label: 'Image Alt Text (Description)', type: 'text', value: 'Landscape photo' }
+        ],
+        build: (v) => `
+  <img src="${escapeAttr(v.src)}" alt="${escapeAttr(v.alt || 'Image')}" class="w-full h-64 object-cover rounded-xl shadow" />`
+      },
+      form: {
+        title: 'Add Contact Form',
+        fields: [
+          { id: 'heading', label: 'Form Title', type: 'text', value: 'Contact Us' },
+          { id: 'btnText', label: 'Submit Button Text', type: 'text', value: 'Send Message' }
+        ],
+        build: (v) => `
   <form class="bg-white p-6 rounded-xl shadow space-y-4 border border-gray-100">
-    <h2 class="text-xl font-semibold">Contact Us</h2>
+    <h2 class="text-xl font-semibold">${escapeHtml(v.heading)}</h2>
     <div>
       <label class="block text-sm font-medium text-gray-700 mb-1">Name</label>
       <input type="text" placeholder="Your name" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
@@ -172,21 +269,108 @@
       <label class="block text-sm font-medium text-gray-700 mb-1">Message</label>
       <textarea rows="3" placeholder="Write your message..." class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
     </div>
-    <button type="submit" class="px-5 py-2 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700">Send Message</button>
-  </form>`,
-      alert: `
-  <div class="bg-amber-50 border-l-4 border-amber-500 text-amber-800 p-4 rounded-r-lg text-sm">
-    <strong>Notice:</strong> This is an important alert message for your visitors.
-  </div>`,
-      footer: `
+    <button type="submit" class="px-5 py-2 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700">${escapeHtml(v.btnText)}</button>
+  </form>`
+      },
+      alert: {
+        title: 'Add Alert Box',
+        fields: [
+          { id: 'label', label: 'Alert Label', type: 'text', value: 'Notice:' },
+          { id: 'message', label: 'Message', type: 'textarea', value: 'This is an important message for your visitors.' },
+          { id: 'color', label: 'Alert Style', type: 'colorSelect', value: 'amber' }
+        ],
+        build: (v) => {
+          const c = COLOR_MAP[v.color] || COLOR_MAP.amber;
+          return `
+  <div class="${c.lightBg} border-l-4 ${c.border} ${c.lightText} p-4 rounded-r-lg text-sm">
+    <strong>${escapeHtml(v.label)}</strong> ${escapeHtml(v.message)}
+  </div>`;
+        }
+      },
+      footer: {
+        title: 'Add Footer',
+        fields: [
+          { id: 'text', label: 'Footer Text', type: 'text', value: '© 2026 My Website. All rights reserved.' }
+        ],
+        build: (v) => `
   <footer class="text-center text-sm text-gray-500 py-6 border-t border-gray-200 mt-8">
-    &copy; 2026 My Website. All rights reserved.
+    ${escapeHtml(v.text)}
   </footer>`
+      }
     };
 
     const VOID_TAGS = new Set(['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr']);
 
-    // Load saved code
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/"/g,'&quot;');
+    }
+
+    function openModal(name) {
+      const cfg = MODAL_CONFIGS[name];
+      if (!cfg) return;
+      activeComponent = name;
+      modalTitle.textContent = cfg.title;
+      modalFields.innerHTML = cfg.fields.map(f => {
+        if (f.type === 'textarea') {
+          return `<div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">${f.label}</label>
+            <textarea id="mf_${f.id}" rows="3" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500">${escapeHtml(f.value)}</textarea>
+          </div>`;
+        }
+        if (f.type === 'colorSelect') {
+          const opts = ['indigo','emerald','rose','amber','slate'].map(c =>
+            `<option value="${c}" ${f.value === c ? 'selected' : ''}>${c.charAt(0).toUpperCase() + c.slice(1)}</option>`
+          ).join('');
+          return `<div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">${f.label}</label>
+            <select id="mf_${f.id}" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500">${opts}</select>
+          </div>`;
+        }
+        return `<div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">${f.label}</label>
+          <input id="mf_${f.id}" type="text" value="${escapeAttr(f.value)}" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500" />
+        </div>`;
+      }).join('');
+      modal.classList.remove('hidden');
+      const firstInput = modalFields.querySelector('input, textarea');
+      if (firstInput) firstInput.focus();
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      activeComponent = null;
+    }
+
+    function submitModal() {
+      if (!activeComponent) return;
+      const cfg = MODAL_CONFIGS[activeComponent];
+      const values = {};
+      cfg.fields.forEach(f => {
+        values[f.id] = document.getElementById('mf_' + f.id).value;
+      });
+      const snippet = cfg.build(values);
+      insertSnippet(snippet, activeComponent);
+      closeModal();
+    }
+
+    function insertSnippet(snippet, name) {
+      const val = editor.value;
+      if (val.includes('</main>')) {
+        editor.value = val.replace('</main>', snippet + '\n  </main>');
+      } else if (val.includes('</body>')) {
+        editor.value = val.replace('</body>', snippet + '\n</body>');
+      } else {
+        const start = editor.selectionStart;
+        const end = editor.selectionEnd;
+        editor.value = val.slice(0, start) + snippet + val.slice(end);
+      }
+      updatePreview();
+      setStatus(`Inserted "${name}" component.`, 'ok');
+    }
+
     editor.value = localStorage.getItem(STORAGE_KEY) || STARTER_TEMPLATE;
 
     function updatePreview() {
@@ -201,37 +385,16 @@
       timer = setTimeout(updatePreview, 200);
     });
 
-    function insertComponent(name) {
-      const snippet = COMPONENTS[name];
-      if (!snippet) return;
-
-      const val = editor.value;
-      // Insert before </main> if present, otherwise before </body>, else at cursor
-      if (val.includes('</main>')) {
-        editor.value = val.replace('</main>', snippet + '\n  </main>');
-      } else if (val.includes('</body>')) {
-        editor.value = val.replace('</body>', snippet + '\n</body>');
-      } else {
-        const start = editor.selectionStart;
-        const end = editor.selectionEnd;
-        editor.value = val.slice(0, start) + snippet + val.slice(end);
-      }
-      updatePreview();
-      setStatus(`Inserted "${name}" component.`, 'ok');
-    }
-
     function setView(mode) {
       const codePanel = document.getElementById('codePanel');
       const previewPanel = document.getElementById('previewPanel');
       const tabs = { code: 'tabCode', preview: 'tabPreview', split: 'tabSplit' };
-
       Object.entries(tabs).forEach(([k, id]) => {
         const el = document.getElementById(id);
         if (!el) return;
         el.className = el.className.replace(/bg-indigo-600 text-white|bg-slate-800 text-slate-300/g, '').trim();
         el.classList.add(...(k === mode ? ['bg-indigo-600', 'text-white'] : ['bg-slate-800', 'text-slate-300']));
       });
-
       if (mode === 'code') {
         codePanel.classList.remove('hidden');
         previewPanel.classList.add('hidden');
@@ -262,20 +425,14 @@
 
     function findIssues(html) {
       const issues = [];
-      if (!/<!DOCTYPE\s+html>/i.test(html)) {
-        issues.push('Missing <!DOCTYPE html> declaration at the top.');
-      }
-
-      // Check unclosed / mismatched tags
+      if (!/<!DOCTYPE\s+html>/i.test(html)) issues.push('Missing <!DOCTYPE html> declaration at the top.');
       const tagRegex = /<\/?([a-zA-Z][a-zA-Z0-9]*)\b[^>]*>/g;
       const stack = [];
       let m;
       while ((m = tagRegex.exec(html)) !== null) {
         const full = m[0];
         const tag = m[1].toLowerCase();
-        if (full.startsWith('<!--') || VOID_TAGS.has(tag) || full.endsWith('/>')) continue;
-        if (tag === 'script' || tag === 'style') continue; // simplified
-
+        if (full.startsWith('<!--') || VOID_TAGS.has(tag) || full.endsWith('/>') || tag === 'script' || tag === 'style') continue;
         if (full.startsWith('</')) {
           if (stack.length && stack[stack.length - 1] === tag) {
             stack.pop();
@@ -293,23 +450,14 @@
           stack.push(tag);
         }
       }
-      if (stack.length) {
-        issues.push(`Unclosed tag(s) at end of file: ${stack.reverse().map(t => `<${t}>`).join(', ')}`);
-      }
-
-      // Check <img> without src or alt
-      const imgs = html.match(/<img\b[^>]*>/gi) || [];
-      imgs.forEach((img, i) => {
+      if (stack.length) issues.push(`Unclosed tag(s) at end of file: ${stack.reverse().map(t => `<${t}>`).join(', ')}`);
+      (html.match(/<img\b[^>]*>/gi) || []).forEach((img, i) => {
         if (!/\bsrc\s*=\s*["'][^"']+["']/i.test(img)) issues.push(`Image #${i + 1} is missing a src attribute.`);
         if (!/\balt\s*=/i.test(img)) issues.push(`Image #${i + 1} is missing an alt attribute.`);
       });
-
-      // Check <a> without href
-      const links = html.match(/<a\b[^>]*>/gi) || [];
-      links.forEach((a, i) => {
+      (html.match(/<a\b[^>]*>/gi) || []).forEach((a, i) => {
         if (!/\bhref\s*=/i.test(a)) issues.push(`Link <a> #${i + 1} is missing an href attribute.`);
       });
-
       return issues;
     }
 
@@ -332,27 +480,15 @@
 
     function checkHTML() {
       const issues = findIssues(editor.value);
-      if (issues.length === 0) {
-        setStatus('All good! No common HTML errors found ✓', 'ok');
-      } else {
-        setStatus(`Found ${issues.length} issue(s). Click "Auto-Fix" to repair.`, 'error', issues);
-      }
+      if (issues.length === 0) setStatus('All good! No common HTML errors found ✓', 'ok');
+      else setStatus(`Found ${issues.length} issue(s). Click "Auto-Fix" to repair.`, 'error', issues);
     }
 
     function autoFixHTML() {
       let html = editor.value.trim();
-
-      if (!/<!DOCTYPE\s+html>/i.test(html)) {
-        html = '<!DOCTYPE html>\n' + html;
-      }
-
-      // Add missing alt on <img>
+      if (!/<!DOCTYPE\s+html>/i.test(html)) html = '<!DOCTYPE html>\n' + html;
       html = html.replace(/<img\b((?:(?!\balt\s*=)[^>])*)>/gi, '<img$1 alt="Image">');
-
-      // Add missing href on <a>
       html = html.replace(/<a\b((?:(?!\bhref\s*=)[^>])*)>/gi, '<a$1 href="#">');
-
-      // Close unclosed tags at end using DOMParser / simple stack
       const tagRegex = /<\/?([a-zA-Z][a-zA-Z0-9]*)\b[^>]*>/g;
       const stack = [];
       let m;
@@ -367,18 +503,12 @@
           stack.push(tag);
         }
       }
-      if (stack.length) {
-        html += '\n' + stack.reverse().map(t => `</${t}>`).join('\n');
-      }
-
+      if (stack.length) html += '\n' + stack.reverse().map(t => `</${t}>`).join('\n');
       editor.value = html;
       updatePreview();
       const remaining = findIssues(editor.value);
-      if (remaining.length === 0) {
-        setStatus('Auto-Fix complete! All checked issues repaired ✓', 'ok');
-      } else {
-        setStatus(`Auto-Fix applied. ${remaining.length} issue(s) need manual review.`, 'error', remaining);
-      }
+      if (remaining.length === 0) setStatus('Auto-Fix complete! All checked issues repaired ✓', 'ok');
+      else setStatus(`Auto-Fix applied. ${remaining.length} issue(s) need manual review.`, 'error', remaining);
     }
 
     function formatHTML() {
@@ -386,33 +516,22 @@
       const raw = editor.value.replace(/>\s+</g, '><').trim();
       const tokens = raw.split(/(?=<)|(?<=>)/g).filter(Boolean);
       let indent = 0;
-
       tokens.forEach(token => {
-        if (/^<\/\w/.test(token)) {
-          indent = Math.max(indent - 1, 0);
-        }
+        if (/^<\/\w/.test(token)) indent = Math.max(indent - 1, 0);
         formatted += '  '.repeat(indent) + token.trim() + '\n';
         if (/^<\w[^>]*[^\/]>$/.test(token)) {
           const tag = token.match(/^<(\w+)/)[1].toLowerCase();
-          if (!VOID_TAGS.has(tag) && !['script', 'style'].includes(tag)) {
-            indent++;
-          }
+          if (!VOID_TAGS.has(tag) && !['script', 'style'].includes(tag)) indent++;
         }
       });
-
       editor.value = formatted.trim();
       updatePreview();
       setStatus('Code formatted.', 'ok');
     }
 
     function copyCode() {
-      navigator.clipboard.writeText(editor.value).then(() => {
-        setStatus('Code copied to clipboard!', 'ok');
-      }).catch(() => {
-        editor.select();
-        document.execCommand('copy');
-        setStatus('Code copied!', 'ok');
-      });
+      navigator.clipboard.writeText(editor.value).then(() => setStatus('Code copied to clipboard!', 'ok'))
+        .catch(() => { editor.select(); document.execCommand('copy'); setStatus('Code copied!', 'ok'); });
     }
 
     function downloadHTML() {
@@ -436,7 +555,6 @@
       }
     }
 
-    // Init
     updatePreview();
     if (window.innerWidth >= 640) setView('split');
   </script>
